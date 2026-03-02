@@ -1,0 +1,123 @@
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="/js/script.js"></script>
+<article>
+
+<!--- サイドバー共通部分 --->
+<div class="sidebar">
+  <header>MENU</header>
+  <ul>
+    <li>
+      <a href="/edit"><i class="fa-solid fa-file-pen"></i> 情報編集</a>
+    </li>
+    <li>
+      <a href="/arrival"><i class="fa-solid fa-box-open"></i> 入荷処理</a>
+    </li>
+    <li>
+      <a href="/production"><i class="fa-solid fa-kitchen-set"></i> 生産</a>
+    </li>
+  </ul>
+</div>
+
+<div class="productioncontent">
+  <title>生産ページ</title>
+  <h1>生産ページ</h1>
+    <h2>製品一覧</h2>
+    <% @products.each do |product| %>
+        <%
+          # 何回生産できるかの計算
+          max_producible_batches = Float::INFINITY # 初期値は無限大
+          batch_material_cost = 0  # 1回の生産（manufac_num個分）の材料コスト
+          stocks = @stocks || [] # 在庫情報を取得
+          
+          product.recipes.each do |recipe| # 各製品のレシピ分繰り返す
+            next if recipe.amount == 0  # 使用量が0の材料はスキップ
+            
+            stock = stocks.find { |s| s.ingredient_id == recipe.ingredient_id } # 在庫情報から必要な材料の在庫を取得
+            current_stock = stock ? stock.current_stock : 0 # 在庫がなければ0
+            ingredient = recipe.ingredient  # 材料情報を取得
+            
+            # レシピの量を基本単位に変換
+            recipe_amount_in_base_unit = ingredient.convert_to_base_unit(recipe.amount, recipe.unit)
+            
+            # この材料で何回生産できるか計算（両方とも基本単位で計算）
+            if recipe_amount_in_base_unit > 0
+              possible_batches = (current_stock / recipe_amount_in_base_unit).floor
+              max_producible_batches = [max_producible_batches, possible_batches].min
+            end
+            
+            # 1回の生産（manufac_num個分）の材料コストを計算
+            # 入荷単位あたりの価格から基本単位あたりの価格を算出
+            price_per_base_unit = ingredient.price.to_f / (ingredient.quantity * ingredient.conversion_factor)
+            batch_material_cost += recipe_amount_in_base_unit * price_per_base_unit
+          end
+          
+          # 無限大の場合は0にする（材料がない場合など）
+          max_producible_batches = 0 if max_producible_batches == Float::INFINITY
+          
+          # 1回の製造あたりの売上
+          batch_revenue = product.price * product.manufac_num
+          
+          # 1回の製造あたりの利益計算
+          batch_profit = batch_revenue - batch_material_cost
+        %>
+        
+        <h3><%= product.productname %></h3>
+        <div style="display: flex; gap: 30px; margin-left: 20%; align-items: flex-start;">
+          <img src="/images/<%= product.product_image %>" alt="商品画像" style="width: 350px; height: auto; flex-shrink: 0;">
+          <div style="flex: 1;">
+            <h4>必要材料（<%= product.manufac_num %>個分）</h4>
+            <div class="ingre-item">
+              <!--- レシピ材料一覧 --->
+            <% product.recipes.each do |recipe| %>
+              <% if recipe.amount > 0 %>
+                <p style="display: flex; justify-content: space-between; font-size: 20px;">
+                  <span><%= recipe.ingredient.ingrename %></span>
+                  <span><%= recipe.amount %> [<%= recipe.unit %>]</span>
+                </p>
+              <% end %>
+            <% end %>
+            </div>
+            
+            <h4>生産情報</h4>
+            <div class="production-info" style="padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+              <!--- 生産情報の表示 --->
+              <p style="font-size: 18px; margin: 5px 0;"><strong>1回の生産:</strong> <%= product.manufac_num %> 個</p>
+              <p style="font-size: 18px; margin: 5px 0;"><strong>生産可能回数:</strong> <span style="color: #2c5aa0; font-size: 24px; font-weight: bold;"><%= max_producible_batches %></span> 回</p>
+              <p style="font-size: 18px; margin: 5px 0;"><strong>1回あたり材料コスト:</strong> <%= batch_material_cost.round(2) %> 円</p>
+              <p style="font-size: 18px; margin: 5px 0;"><strong>1回あたり売上:</strong> <%= batch_revenue %> 円（<%= product.price %>円 × <%= product.manufac_num %>個）</p>
+              <p style="font-size: 18px; margin: 5px 0;"><strong>1回あたり利益:</strong> <span style="color: <%= batch_profit >= 0 ? '#28a745' : '#dc3545' %>;"><%= batch_profit.round(2) %> 円</span></p>
+            </div>
+            
+            <h4>生産実行</h4>
+            <!---- 生産フォーム --->
+            <form action="/produce/<%= product.id %>" method="post" class="production-form" 
+                  data-batch-profit="<%= batch_profit.round(2) %>"
+                  data-batch-revenue="<%= batch_revenue %>"
+                  data-batch-cost="<%= batch_material_cost.round(2) %>"
+                  data-manufac-num="<%= product.manufac_num %>">
+              <label for="produce-quantity-<%= product.id %>">生産回数（1回 = <%= product.manufac_num %>個）</label>
+              <input type="number" 
+                     id="produce-quantity-<%= product.id %>" 
+                     name="quantity" 
+                     value="1" 
+                     min="1" 
+                     max="999" 
+                     required
+                     class="production-quantity-input"
+                     data-product-id="<%= product.id %>">
+              <button type="submit" class="btn-produce" <%= max_producible_batches == 0 ? 'disabled' : '' %>>
+                <i class="fa-solid fa-caret-square-right"></i> 生産実行
+              </button>
+              <br>
+              <div id="production-profit-<%= product.id %>" class="production-profit-display" style="margin-top: 10px; padding: 10px; border-radius: 5px; font-size: 16px;">
+                この生産での利益:
+                <span class="profit-amount" style="font-size: 20px; font-weight: bold;"><%= batch_profit.round(2) %></span> 円
+                <span class="profit-details" style="color: #666; font-size: 14px;"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+    <% end %>
+
+</div>

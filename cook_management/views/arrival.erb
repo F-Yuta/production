@@ -1,0 +1,69 @@
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="/js/script.js"></script>
+<article>
+
+<!--- サイドバー共通部分 --->
+<div class="sidebar">
+  <header>MENU</header>
+  <ul>
+    <li>
+      <a href="/edit"><i class="fa-solid fa-file-pen"></i> 情報編集</a>
+    </li>
+    <li>
+      <a href="/arrival"><i class="fa-solid fa-box-open"></i> 入荷処理</a>
+    </li>
+    <li>
+      <a href="/production"><i class="fa-solid fa-kitchen-set"></i> 生産</a>
+    </li>
+  </ul>
+</div>
+
+<div class="arrivalcontent">
+  <title>入荷処理ページ</title>
+  <h1>入荷処理ページ</h1>
+  
+  <!-- セレクトボックス（常に表示してる） -->
+  <div class="stock-selection">
+    <label for="stock-select">入荷する材料を選択してください</label>
+    <select id="stock-select" onchange="handleStockSelection()">
+      <option value="">材料を選択してください</option>
+      <% @stocks&.each do |stock| %>
+        <option value="<%= stock.id %>" data-stock-now="<%= stock.current_stock %>" data-unit="<%= stock.unit %>" data-quantity="<%= stock.ingredient.quantity %>" data-quantity-unit="<%= stock.ingredient.unit %>" data-conversion-factor="<%= stock.ingredient.conversion_factor %>" data-price="<%= stock.ingredient.price %>">
+          <%= stock.ingredient.ingrename %>
+        </option>
+      <% end %>
+    </select>
+  </div>
+
+  <!-- フォームコンテナ（セレクトボックスを選ぶと出てくる） -->
+  <div id="arrival-form-container">
+    <div class="arrival-form-box">
+      <h2>現在の在庫数: <span id="current-stock"></span> <span id="standard-quantity-unit"></span></h2>
+      <form id="arrival-form" class="ajax-form">
+        <div class="form-group">
+          <!--- 入荷ロット数入力 --->
+          <label for="arrival-quantity">入荷ロット数（1ロット = 
+            <span id="standard-quantity"></span>
+            <span id="standard-quantity-unit-label"></span>、
+            <span id="lot-price"></span>円）
+            </label>
+          <input type="number" id="arrival-quantity" name="quantity" value="1" min="1" required>
+        </div>
+        <button type="submit" class="btn-arrival">
+          <i class="fa-solid fa-plus"></i> 入荷を実行
+        </button>
+      </form>
+    </div>
+  </div>
+  <h2>在庫一覧</h2>
+      <% @stocks.each do |stock| %>
+      <!--- 在庫一覧表示 --->
+        <div class="stock-item">
+          <strong><%= stock.ingredient.ingrename %>:</strong>
+          <span><%= stock.ingredient.format_stock_display(stock.current_stock, stock.ingredient.base_unit, stock.ingredient.conversion_factor, stock.ingredient.unit) %> [<%= stock.ingredient.unit %>]</span>
+        </div>
+      <% end %>
+</div>
+
+</article>

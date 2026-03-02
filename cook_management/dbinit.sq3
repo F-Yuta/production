@@ -1,0 +1,116 @@
+/* テーブル */
+create table ingredata (
+    id integer primary key autoincrement,
+    ingrename text NOT NULL,
+    quantity REAL NOT NULL,
+    unit text NOT NULL,
+    price integer NOT NULL,
+    base_unit text NOT NULL, -- 基本単位
+    conversion_factor integer NOT NULL -- 変換係数
+);
+
+create table productsdata (
+    id integer primary key autoincrement,
+    productname text NOT NULL,
+    manufac_num integer NOT NULL,
+    price integer NOT NULL,
+    product_image text
+);
+
+create table recipe_items (
+    id integer primary key autoincrement,
+    product_id integer NOT NULL,
+    ingredient_id integer NOT NULL,
+    amount REAL NOT NULL,
+    unit text NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES productsdata(id),
+    FOREIGN KEY (ingredient_id) REFERENCES ingredata(id)
+);
+
+create table stockdata (
+    id integer primary key autoincrement,
+    ingredient_id integer NOT NULL,
+    current_stock REAL NOT NULL,
+    unit text NOT NULL,
+    FOREIGN KEY (ingredient_id) REFERENCES ingredata(id)
+);
+
+/* データ挿入 */
+insert into ingredata (ingrename, quantity, unit, price, base_unit, conversion_factor) values
+('小麦粉', 10, 'kg', 3400, 'g', 1000),
+('卵', 100, '個', 1900, '個', 1),
+('ベーキングパウダー', 1, 'kg', 450, 'g', 1000),
+('砂糖', 10, 'kg', 1200, 'g', 1000),
+('バター', 10, 'kg', 12100, 'g', 1000),
+('生クリーム', 10, 'L', 11000, 'mL', 1000),
+('牛乳', 10, 'L', 1980, 'mL', 1000),
+('苺', 100, '個', 4750, '個', 1),
+('アーモンド', 5, 'kg', 5600, 'g', 1000),
+('板チョコ', 5, 'kg', 8500, 'g', 1000);
+
+insert into productsdata (productname, manufac_num, price, product_image) values
+('苺ケーキ', 1, 2000, 'cake.jpg'),
+('スコーン', 10, 100, 'scone.jpg'),
+('アーモンドクッキー', 30, 80, 'almondcokie.jpg'),
+('チョコマフィン', 12, 200, 'chocomuffin.jpg');
+
+insert into recipe_items (product_id, ingredient_id, amount, unit) values
+/* 苺ケーキ */
+(1, 1, 250, 'g'), -- 小麦粉
+(1, 2, 2, '個'),  -- 卵
+(1, 3, 2.5, 'g'), -- ベーキングパウダー
+(1, 4, 50, 'g'),  -- 砂糖
+(1, 5, 50, 'g'),  -- バター
+(1, 6, 100, 'mL'),-- 生クリーム
+(1, 7, 150, 'mL'),-- 牛乳
+(1, 8, 3, '個'),  -- 苺
+(1, 9, 0, 'g'),  -- アーモンド
+(1, 10, 0, 'g'),  -- 板チョコ
+
+/* スコーン */
+(2, 1, 200, 'g'), -- 小麦粉
+(2, 2, 1, '個'),  -- 卵
+(2, 3, 2, 'g'),   -- ベーキングパウダー
+(2, 4, 0, 'g'),  -- 砂糖
+(2, 5, 30, 'g'),  -- バター
+(2, 6, 50, 'mL'), -- 生クリーム
+(2, 7, 0, 'mL'),-- 牛乳
+(2, 8, 0, '個'),  -- 苺
+(2, 9, 0, 'g'),  -- アーモンド
+(2, 10, 0, 'g'),  -- 板チョコ
+
+/* アーモンドクッキー */
+(3, 1, 300, 'g'), -- 小麦粉
+(3, 2, 3, '個'),  -- 卵
+(3, 3, 1.5, 'g'), -- ベーキングパウダー
+(3, 4, 150, 'g'), -- 砂糖
+(3, 5, 150, 'g'), -- バター
+(3, 6, 0, 'mL'), -- 生クリーム
+(3, 7, 0, 'mL'),-- 牛乳
+(3, 8, 0, '個'),  -- 苺
+(3, 9, 60, 'g'),  -- アーモンド
+(3, 10, 0, 'g'),  -- 板チョコ
+
+/* チョコマフィン */
+(4, 1, 250, 'g'), -- 小麦粉
+(4, 2, 1, '個'),  -- 卵
+(4, 3, 1.5, 'g'), -- ベーキングパウダー
+(4, 4, 100, 'g'), -- 砂糖
+(4, 5, 50, 'g'),  -- バター
+(4, 6, 0, 'mL'), -- 生クリーム
+(4, 7, 100, 'mL'),-- 牛乳
+(4, 8, 0, '個'),  -- 苺
+(4, 9, 0, 'g'),  -- アーモンド
+(4, 10, 50, 'g'); -- 板チョコ
+
+insert into stockdata (ingredient_id, current_stock, unit) values
+(1, 10000, 'g'),
+(2, 100, '個'),
+(3, 1000, 'g'),
+(4, 10000, 'g'),
+(5, 10000, 'g'),
+(6, 10000, 'mL'),
+(7, 10000, 'mL'),
+(8, 100, '個'),
+(9, 5000, 'g'),
+(10, 5000, 'g');

@@ -1,0 +1,82 @@
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="/js/script.js"></script>
+<article>
+
+<!--- サイドバー共通部分 --->
+<div class="sidebar">
+  <header>MENU</header>
+  <ul>
+    <li>
+      <a href="/edit"><i class="fa-solid fa-file-pen"></i> 情報編集</a>
+    </li>
+    <li>
+      <a href="/arrival"><i class="fa-solid fa-box-open"></i> 入荷処理</a>
+    </li>
+    <li>
+      <a href="/production"><i class="fa-solid fa-kitchen-set"></i> 生産</a>
+    </li>
+  </ul>
+</div>
+
+
+<div class="editcontent">
+  <title>情報編集ページ</title>
+  <h1>情報編集ページ</h1>
+    <div class="tab"> <!--- タブボタン --->
+      <button class="tablinks" onclick="openTab(event, 'tab1')" id="defaultOpen">製品情報変更</button>
+      <button class="tablinks" onclick="openTab(event, 'tab2')">材料情報変更</button>
+    </div>  
+  <div id="tab1" class="tabcontent" style="display: block;"><!--- 製品情報変更のタブ --->
+    <!--- 製品情報変更 --->
+  <% @products.each do |product| %>
+    <h2><%= product.productname %></h2>
+    <div style="display: flex; gap: 30px; margin-left: 20%; align-items: flex-start;">
+      <img src="/images/<%= product.product_image %>" alt="商品画像" style="width: 350px; height: auto; flex-shrink: 0;">
+      <div style="flex: 1;">
+        <h3>材料</h3>
+
+        <% product.recipes.each do |recipe| %>
+        <!--- レシピ材料一覧 --->
+          <form action="/edit/recipe/<%= recipe.id %>" method="post" class="edit-form">
+            <label for="amount_<%= recipe.id %>"><%= recipe.ingredient.ingrename %></label>
+            <input type="number" id="amount_<%= recipe.id %>" name="amount" value="<%= recipe.amount %>" required step="any">
+            <label for="unit">[<%= recipe.unit %>]</label>
+            <br>
+          </form>
+        <% end %>
+
+        <h3>価格設定</h3>
+        <!--- 価格設定フォーム --->
+        <form action="/edit/price/<%= product.id %>" method="post" class="edit-form">
+          <label for="price_<%= product.id %>">1個あたり</label>
+          <input type="number" id="price_<%= product.id %>" name="price" value="<%= product.price %>" required>
+          <label for="unit">[円]</label>
+        </form>
+        <button type="submit" id="save-tab1" class="save-btn"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+      </div>
+    </div>
+  <% end %>
+  </div>
+  <div id="tab2" class="tabcontent"><!--- 材料情報変更のタブ --->
+  <div class="ingrecontent">
+  <h2>入荷情報変更</h2>
+    <% @ingredients.each do |ingredients| %>
+    <!---- 入荷情報変更フォーム --->
+      <form action="/edit/ingredient/<%= ingredients.id %>" method="post" class="edit-form">
+        <label for="quantity_<%= ingredients.id %>"><%= ingredients.ingrename %></label>
+        <input type="number" id="quantity_<%= ingredients.id %>" name="quantity" value="<%= ingredients.quantity % 1 == 0 ? ingredients.quantity.to_i : ingredients.quantity %>" required step="any">
+        <label for="unit">[<%= ingredients.unit %>]</label>
+        <input type="number" id="price_<%= ingredients.id %>" name="price" value="<%= ingredients.price %>" required>
+        <label for="unit">[円]</label>
+        <br>
+      </form>
+    <% end %>
+      <button type="submit" id="save-tab2" class="save-btn" style="margin-right: 17.7%;"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+  </div>
+</div>
+</div>
+
+
+
+</article>
